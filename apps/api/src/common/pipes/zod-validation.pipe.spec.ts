@@ -30,4 +30,27 @@ describe('ZodValidationPipe', () => {
       expect(response.details.length).toBeGreaterThan(0);
     }
   });
+
+  it('lists every failing field path in details', () => {
+    const pipe = new ZodValidationPipe(schema);
+
+    try {
+      pipe.transform({ name: '', count: 0 });
+      fail('expected BadRequestException');
+    } catch (error) {
+      const response = (error as BadRequestException).getResponse() as {
+        details: Array<{ path: string[] }>;
+      };
+      const paths = response.details.map((issue) => issue.path.join('.'));
+      expect(paths).toContain('name');
+      expect(paths).toContain('count');
+    }
+  });
+
+  it('accepts empty optional objects when the schema allows them', () => {
+    const optional = z.object({ limit: z.number().int().optional() }).optional();
+    const pipe = new ZodValidationPipe(optional);
+    expect(pipe.transform(undefined)).toBeUndefined();
+    expect(pipe.transform({})).toEqual({});
+  });
 });
