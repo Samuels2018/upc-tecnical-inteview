@@ -32,9 +32,10 @@ reset flow. It is documented in the README.
 
 **Context:** the frontend chooses the secret used to sign/verify the token (`X-Jwt-Secret`).
 **Decision:** the API does not use a fixed secret; a guard reads the header and verifies the token
-with it. Login signs with the same header.
+with it. Login signs with the same header. `jsonwebtoken` is called directly (HS256, no `expiresIn`)
+instead of `@nestjs/jwt`'s module-level `JwtService`, because the secret changes on every request.
 **Consequence:** the requirement is met, although this is not the usual server-side JWT model. The
-limitation is documented.
+limitation is documented. Using `jsonwebtoken` keeps unit tests free of ESM-only Nest packages.
 
 ## ADR-006 — `useImportType` disabled in Biome
 
