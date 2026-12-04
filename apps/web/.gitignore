@@ -30,9 +30,8 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# Demo .env files are versioned in this challenge to ease evaluation.
+# Environment: only .env.example is versioned. Local .env is never committed.
 .env*
-!.env
 !.env.example
 
 # vercel
