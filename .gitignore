@@ -40,3 +40,14 @@ Thumbs.db
 
 # Docker
 pgdata/
+
+# Assignment PDF and other local-only documents (not part of the deliverable)
+PruebaTecnica*.pdf
+*.pdf
+
+# Heavy / compiled artifacts that must never enter git
+*.min.js
+*.map
+.cache/
+.tmp/
+tmp/

@@ -65,6 +65,10 @@ export class AuthGuard implements CanActivate {
   }
 
   private readToken(request: AuthenticatedRequest): string | undefined {
+    const body = request.body as { token?: unknown } | undefined;
+    const bodyToken =
+      typeof body?.token === 'string' && body.token.length > 0 ? body.token : undefined;
+
     if (READ_METHODS.has(request.method)) {
       const authorization = request.headers.authorization;
 
@@ -72,12 +76,10 @@ export class AuthGuard implements CanActivate {
         return authorization.slice('Bearer '.length).trim();
       }
 
-      return undefined;
+      // Brief: GET /products/:id/delete is a delete; also accept body.token.
+      return bodyToken;
     }
 
-    const body = request.body as { token?: unknown } | undefined;
-    const bodyToken = body?.token;
-
-    return typeof bodyToken === 'string' && bodyToken.length > 0 ? bodyToken : undefined;
+    return bodyToken;
   }
 }
