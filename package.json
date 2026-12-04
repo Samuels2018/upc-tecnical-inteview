@@ -1,0 +1,41 @@
+{
+  "name": "prueba-upc-catalogo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "UPC product catalog — full-stack technical challenge (NestJS + Next.js + PostgreSQL)",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=20.11.0"
+  },
+  "scripts": {
+    "postinstall": "npm run build -w @upc/contracts",
+    "prepare": "husky",
+    "dev": "concurrently -k -n contracts,api,web -c magenta,blue,green \"npm run dev -w @upc/contracts\" \"npm run dev -w @upc/api\" \"npm run dev -w @upc/web\"",
+    "build": "npm run build -w @upc/contracts && npm run build -w @upc/api && npm run build -w @upc/web",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "test:e2e": "npm run test:e2e -w @upc/api",
+    "verify": "npm run lint && npm run typecheck && npm run test && npm run build",
+    "db:up": "docker compose up -d db",
+    "db:down": "docker compose down",
+    "db:reset": "docker compose down -v && docker compose up -d db",
+    "load": "npm run load -w @upc/api"
+  },
+  "lint-staged": {
+    "*.{js,jsx,mjs,cjs,ts,tsx,json,jsonc,css,md,yml,yaml}": [
+      "biome check --write --no-errors-on-unmatched --files-ignore-unknown=true"
+    ]
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.10",
+    "concurrently": "^10.1.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.6.3",
+    "typescript": "~5.9.3"
+  }
+}
