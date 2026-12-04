@@ -16,5 +16,9 @@ export default defineConfig({
     include: ['src/**/*.test.{ts,tsx}'],
     passWithNoTests: true,
     restoreMocks: true,
+    env: {
+      NEXT_PUBLIC_API_URL: 'http://localhost:3000',
+      NEXT_PUBLIC_JWT_SECRET: 'test-secret',
+    },
   },
 });
