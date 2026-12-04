@@ -46,6 +46,95 @@ make dev
 
 API: http://localhost:3000 — Frontend: http://localhost:3001
 
+## Demo users
+
+| Username               | Password      | Role      |
+| ---------------------- | ------------- | --------- |
+| `admin@prueba.local`   | `Admin123!`   | `admin`   |
+| `manager@prueba.local` | `Manager123!` | `manager` |
+
+The users are created by the migration and re-ensured by the CSV load. Passwords are stored in
+plain text because the brief explicitly asks for the password to be readable.
+
+## Initial load and normalization
+
+The official file is `data/productos.csv` (120 data rows). It can be loaded in two ways:
+
+```bash
+# CLI, idempotent, safe to run multiple times
+make load
+
+# HTTP endpoint (public by design, used to bootstrap the catalog)
+curl -X POST http://localhost:3000/load
+```
+
+Both return a summary:
+
+```json
+{
+  "categories": { "created": 5, "existing": 0 },
+  "subCategories": { "created": 18, "existing": 0 },
+  "products": { "processed": 120, "created": 117, "updated": 0, "unchanged": 0 },
+  "users": { "created": 0, "updated": 0 },
+  "warnings": [
+    {
+      "row": 11,
+      "code": "DUPLICATE_UPC",
+      "message": "UPC 731135748917 already appeared in row 10; the last row wins."
+    }
+  ]
+}
+```
+
+The official file produces 15 warnings; they are returned in the response and logged as a count.
+
+Normalization rules (implemented in `apps/api/src/imports/csv-normalizer.ts` and covered by tests):
+
+- Unquoted commas in `UpcDescription` are merged back into the description.
+- Scientific notation (`4.24E+11`), letter look-alikes (`O` → `0`) and spaces are normalized.
+- UPCs shorter than 12 digits are left-padded; longer or non-numeric values fail the load.
+- `DD/MM/YYYY HH:mm` dates are converted to UTC ISO 8601. An impossible day such as
+  `2026-02-30` is clamped to the last valid day of the month and reported as a warning.
+- Lowercase category/subcategory codes are uppercased.
+- A missing category is inferred from the subcategory prefix (`LIM-PAP` → `LIM`).
+- A category that contradicts the subcategory prefix is corrected (`BEB` + `LAC-LEC` → `LAC`).
+- A missing subcategory becomes `${Category}-GEN` (for example `SNK-GEN`).
+- A missing description becomes `Producto sin descripción (<UPC>)`.
+- Duplicate UPCs keep the last row and report a `DUPLICATE_UPC` warning. Three duplicates remain
+  after normalization, so 120 rows produce 117 unique products.
+
+The load is idempotent: the second run reports `created: 0`, `updated: 0` and `unchanged: 117`.
+`users.created` is `0` on a migrated database because the migration already seeded the demo users.
+
+## Data model
+
+```
+categories(code PK)
+sub_categories(code PK, category_code FK → categories.code)
+products(id PK, upc_code BIGINT UNIQUE, category_code FK, sub_category_code + category_code
+         composite FK → sub_categories(code, category_code))
+users(id PK, username UNIQUE, password, role CHECK IN ('admin', 'manager'))
+```
+
+`products.upc_code` is `BIGINT` to satisfy the numeric-storage requirement; the API will expose it
+as a 12-character string so leading zeros are preserved. `date_added` and `updated_date` are
+`timestamptz`. The composite foreign key guarantees at database level that a product's
+subcategory belongs to its category.
+
+## Verification
+
+```bash
+npm run verify            # Biome + typecheck + unit tests + build
+npm run test:e2e          # disposable PostgreSQL database, migrations + HTTP + persistence
+make db-up                # PostgreSQL 16
+npm run db:migrate -w @upc/api
+npm run db:check -w @upc/api   # schema:log must be empty
+make load                 # run twice to confirm idempotency
+```
+
+The e2e suite recreates the `productos_upc_test` database on every run and never touches the
+development database.
+
 ## Environment files
 
 Demo environment files are versioned so the evaluator can run the project without extra setup:
