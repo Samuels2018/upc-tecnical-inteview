@@ -11,23 +11,28 @@
 │   │   │   ├── categories/     # read-only queries
 │   │   │   ├── products/       # CRUD and business rules
 │   │   │   ├── imports/        # CSV + normalization + idempotent load
+│   │   │   ├── health/         # GET /health (API + database)
 │   │   │   ├── users/          # entity and seed
 │   │   │   ├── database/       # data source and migrations
 │   │   │   ├── common/         # filters, pipes, decorators
 │   │   │   └── config/         # Zod-validated environment
+│   │   ├── Dockerfile          # multi-stage production image
 │   │   └── test/               # e2e with real PostgreSQL
 │   └── web/            # Next.js App Router
+│       ├── Dockerfile
 │       └── src/
-│           ├── app/            # login and catalog
-│           ├── components/     # UI
+│           ├── app/            # login, catalog, detail, form, health
+│           ├── components/     # header, protected, product form
 │           ├── lib/            # env, api client, session
-│           └── test/           # Vitest + Testing Library
+│           └── test/           # Vitest + Testing Library setup
 ├── packages/
 │   └── contracts/      # shared Zod schemas
 ├── data/productos.csv
-├── docker-compose.yml
+├── docker-compose.yml  # db + api + web (+ optional Adminer)
+├── .github/workflows/  # CI on push/PR (lint, tests, images)
 ├── Makefile
 ├── FASES.md
+├── SCALABILITY.md
 └── ia/
 ```
 
@@ -43,7 +48,7 @@
 | 5     | Backend tests                                 | HU-E1               |
 | 6     | Frontend login and session                    | HU-03               |
 | 7     | Frontend catalog, form and roles              | HU-02, HU-04, HU-E3 |
-| 8     | `/health`, Docker, README and delivery        | HU-E2               |
+| 8     | `/health`, Docker, CI, README, delivery       | HU-E2               |
 
 ## Cross-cutting rules
 

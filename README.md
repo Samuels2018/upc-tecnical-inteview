@@ -14,9 +14,11 @@ apps/
 packages/
   contracts/           Shared Zod schemas and types
 data/productos.csv     Official source data
-docker-compose.yml     PostgreSQL 16 (+ optional Adminer)
+docker-compose.yml     PostgreSQL + API + web (+ optional Adminer)
+.github/workflows/     CI (lint, tests, Docker image builds)
 Makefile               Shortcuts for Docker Compose and development tasks
 FASES.md               Phase tracking
+SCALABILITY.md         Future scaling recommendations
 ia/                    AI usage documentation
 ```
 
@@ -27,7 +29,7 @@ ia/                    AI usage documentation
 - Docker Engine + Compose v2 (or Docker Desktop).
 - Free ports: `3000` (API), `3001` (frontend), `5432` (PostgreSQL), `8080` (Adminer, optional).
 
-## Quick start
+## Quick start (local development)
 
 ```bash
 # 1. Install dependencies (also builds the shared contracts package)
@@ -45,6 +47,28 @@ make dev
 ```
 
 API: http://localhost:3000 — Frontend: http://localhost:3001
+
+## Quick start (full stack in Docker)
+
+```bash
+# Build images and start db + api + web (healthchecks block until ready)
+make up
+
+# Optional: follow logs / stop
+make up-logs
+make down
+```
+
+| Service            | URL                                                                    |
+| ------------------ | ---------------------------------------------------------------------- |
+| Frontend           | http://localhost:3001                                                  |
+| API                | http://localhost:3000                                                  |
+| Health             | http://localhost:3000/health                                           |
+| Adminer (optional) | http://localhost:8080 (`docker compose --profile tools up -d adminer`) |
+
+Migrations run automatically on API startup (`DB_MIGRATIONS_RUN=true`). After the stack is
+healthy, load the CSV once with `curl -X POST http://localhost:3000/load` (or `make load`
+against the local database). Smoke-test key endpoints with `make smoke`.
 
 ## Demo users
 
@@ -161,10 +185,14 @@ make db-up                # PostgreSQL 16
 npm run db:migrate -w @upc/api
 npm run db:check -w @upc/api   # schema:log must be empty
 make load                 # run twice to confirm idempotency
+make up && make smoke     # full Docker stack + endpoint smoke checks
 ```
 
 The e2e suite recreates the `productos_upc_test` database on every run and never touches the
-development database.
+development database. CI (`.github/workflows/ci.yml`) runs the same verification on every push
+and pull request against `main`/`master`, then builds both Docker images.
+
+See `SCALABILITY.md` for how this single-node setup should evolve as user load grows.
 
 ## Environment files
 
@@ -192,6 +220,8 @@ brief requires the frontend to send it in `X-Jwt-Secret`.
 | `make db-up` / `make db-down` | Start/stop PostgreSQL                                      |
 | `make migrate`                | Run database migrations                                    |
 | `make load`                   | Run the idempotent CSV load                                |
+| `make up` / `make down`       | Build and start/stop the full Docker stack                 |
+| `make smoke`                  | Hit key backend and frontend endpoints                     |
 
 ## Documentation language
 

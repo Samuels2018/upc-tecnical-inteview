@@ -65,3 +65,35 @@ the month; reject values that cannot be repaired safely (for example a non-numer
 **Consequence:** all 120 rows are processed and accounted for, while the products table remains
 unique by UPC. The response exposes the warnings so the data-quality issues are visible instead of
 silent. The e2e suite proves that a second load is a no-op.
+
+## ADR-009 — Health endpoint and container healthchecks
+
+**Context:** HU-E2 requires a health check for the API and PostgreSQL, and operators need a single
+URL that fails when either dependency is down.
+**Decision:** `GET /health` (public) reports `api` and `database` (`SELECT 1`); Docker Compose and
+the Dockerfiles use that URL (or `pg_isready` for the database service) as HEALTHCHECK.
+**Consequence:** `docker compose up --wait` blocks until the stack is actually usable, and the
+frontend can surface the same payload on `/health`.
+
+## ADR-010 — Multi-stage Docker images
+
+**Context:** production containers must not ship compilers, test runners or the monorepo source
+tree.
+**Decision:** multi-stage builds (`node:22-bookworm-slim`) — build contracts + app, then copy only
+`dist`/`.next` and production `node_modules` into the runtime stage.
+**Consequence:** smaller images, fewer attack-surface packages, slightly longer CI builds (cached
+by GitHub Actions).
+
+## ADR-011 — CI on pull requests and pushes to main
+
+**Context:** merges to `main` must be gated by real verification, not by local confidence.
+**Decision:** GitHub Actions workflow runs lint, typecheck, unit tests, e2e against a Postgres
+service container, full build, then builds both Docker images (no push in the challenge repo).
+**Consequence:** every PR gets the same evidence as a local `npm run verify` plus e2e.
+
+## ADR-012 — Frontend session without a state library
+
+**Context:** the catalog needs login, role-aware UI and a token in `localStorage`.
+**Decision:** React context (`SessionProvider`) + a single API client module; no Redux/Zustand.
+**Consequence:** fewer dependencies and a clear 401 path (`handleUnauthorized`), which is enough
+for two roles and a handful of pages.
