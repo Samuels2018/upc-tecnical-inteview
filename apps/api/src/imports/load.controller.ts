@@ -7,6 +7,7 @@ import {
   UnprocessableEntityException,
 } from '@nestjs/common';
 import type { LoadSummary } from '@upc/contracts';
+import { Public } from '../common/decorators/public.decorator';
 import { CsvNormalizationError } from './csv-normalizer';
 import { ImportService } from './import.service';
 
@@ -20,6 +21,7 @@ export class LoadController {
 
   constructor(private readonly importService: ImportService) {}
 
+  @Public()
   @Post()
   @HttpCode(HttpStatus.OK)
   async load(): Promise<LoadSummary> {

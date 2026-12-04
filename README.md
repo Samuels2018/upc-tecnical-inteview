@@ -56,6 +56,37 @@ API: http://localhost:3000 — Frontend: http://localhost:3001
 The users are created by the migration and re-ensured by the CSV load. Passwords are stored in
 plain text because the brief explicitly asks for the password to be readable.
 
+## Authentication (JWT)
+
+```bash
+# Login (public). Secret comes from the X-Jwt-Secret header; tokens do not expire.
+curl -H 'X-Jwt-Secret: upc-catalogo-demo-secret-2026' \
+  'http://localhost:3000/auth/login?username=admin@prueba.local&password=Admin123!'
+# → { "accessToken": "<HS256 JWT>" }
+
+# Reads: Authorization Bearer
+curl -H "Authorization: Bearer $TOKEN" -H 'X-Jwt-Secret: ...' http://localhost:3000/products
+
+# Mutations: token in the JSON body (admin only; manager gets 403)
+curl -X POST -H 'Content-Type: application/json' -H 'X-Jwt-Secret: ...' \
+  -d '{"token":"'$TOKEN'","upcCode":"...","upcDescription":"...","categoryCode":"...",
+       "subCategoryCode":"...","dateAdded":"...","updatedDate":"...",
+       "addedBy":"...","modifiedBy":"..."}' \
+  http://localhost:3000/products
+```
+
+| Route                                                          | Roles          | Notes                |
+| -------------------------------------------------------------- | -------------- | -------------------- |
+| `GET /auth/login`                                              | public         | HS256, no expiration |
+| `POST /load`                                                   | public         | bootstrap catalog    |
+| `GET /products`, `GET /products/:id`                           | admin, manager | Bearer token         |
+| `POST/PUT/PATCH/DELETE /products…`, `GET /products/:id/delete` | admin          | token in body        |
+| `GET /categories`, `GET /categories/:code/subcategories`       | admin, manager | read-only            |
+
+Errors follow the shared `apiError` shape (`statusCode`, `message`, `details`, `timestamp`, `path`).
+Unique UPC returns **409**; category/subcategory inconsistency returns **400**; Zod failures return
+**400** with a `details` array of issues.
+
 ## Initial load and normalization
 
 The official file is `data/productos.csv` (120 data rows). It can be loaded in two ways:
