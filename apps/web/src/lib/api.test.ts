@@ -1,16 +1,22 @@
 import { describe, expect, it } from 'vitest';
 import { ApiCallError, decodeJwtPayload, isAdmin, roleOf } from '@/lib/api';
 
+/** Browser-style base64url encode (no Buffer — mirrors what a real JWT looks like). */
+function encodeBase64Url(value: unknown): string {
+  const json = JSON.stringify(value);
+  const bytes = new TextEncoder().encode(json);
+  let binary = '';
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
 describe('decodeJwtPayload', () => {
   it('decodes a valid HS256 JWT payload', () => {
-    // header.payload.signature — payload is base64url of the JSON claims
-    const payload = Buffer.from(
-      JSON.stringify({
-        sub: '11111111-1111-1111-1111-111111111111',
-        username: 'admin@prueba.local',
-        role: 'admin',
-      }),
-    ).toString('base64url');
+    const payload = encodeBase64Url({
+      sub: '11111111-1111-1111-1111-111111111111',
+      username: 'admin@prueba.local',
+      role: 'admin',
+    });
     const token = `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.${payload}.sig`;
 
     const decoded = decodeJwtPayload(token);
@@ -18,12 +24,18 @@ describe('decodeJwtPayload', () => {
     expect(decoded).not.toBeNull();
     expect(decoded?.username).toBe('admin@prueba.local');
     expect(decoded?.role).toBe('admin');
+    expect(isAdmin(decoded)).toBe(true);
   });
 
   it('returns null for a malformed token', () => {
     expect(decodeJwtPayload('not-a-jwt')).toBeNull();
     expect(decodeJwtPayload('a.b')).toBeNull();
     expect(decodeJwtPayload('')).toBeNull();
+  });
+
+  it('returns null when payload claims fail schema validation', () => {
+    const payload = encodeBase64Url({ sub: 'x', username: 'y', role: 'superuser' });
+    expect(decodeJwtPayload(`h.${payload}.s`)).toBeNull();
   });
 });
 

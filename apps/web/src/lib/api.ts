@@ -10,6 +10,7 @@
  *   via `onUnauthorized`).
  */
 import type { ApiError, JwtPayload, Product, Role } from '@upc/contracts';
+import { jwtPayloadSchema } from '@upc/contracts';
 import { env } from './env';
 
 export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
@@ -187,13 +188,24 @@ export function fetchHealth(): Promise<{
   return apiFetch('/health');
 }
 
-/** Decode the JWT payload without verifying (verification happens on the API). */
+/**
+ * Decode the JWT payload without verifying (verification happens on the API).
+ * Browser-safe: no `Buffer` (unavailable in the Next.js client bundle).
+ */
 export function decodeJwtPayload(token: string): JwtPayload | null {
   try {
     const part = token.split('.')[1];
     if (!part) return null;
-    const json = Buffer.from(part, 'base64url').toString('utf8');
-    return JSON.parse(json) as JwtPayload;
+
+    const base64 = part.replace(/-/g, '+').replace(/_/g, '/');
+    const padded = base64.padEnd(Math.ceil(base64.length / 4) * 4, '=');
+    const binary = atob(padded);
+    const bytes = Uint8Array.from(binary, (ch) => ch.charCodeAt(0));
+    const json = new TextDecoder().decode(bytes);
+
+    return jwtPayloadSchema.safeParse(JSON.parse(json)).success
+      ? (JSON.parse(json) as JwtPayload)
+      : null;
   } catch {
     return null;
   }
