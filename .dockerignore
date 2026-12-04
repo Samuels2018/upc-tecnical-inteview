@@ -1,0 +1,19 @@
+# Build context exclusions for Docker images (repo root)
+.git
+.github
+.husky
+node_modules
+**/node_modules
+**/dist
+**/.next
+**/coverage
+**/*.tsbuildinfo
+**/*.log
+pgdata
+data/pgdata
+ia
+PruebaTecnica_Productos_UPC.pdf
+.env.*
+!.env.example
+apps/api/.env
+apps/web/.env
