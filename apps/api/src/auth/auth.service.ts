@@ -24,11 +24,11 @@ export class AuthService {
     const user = await this.users.findOne({ where: { username } });
 
     if (!user) {
-      throw new UnauthorizedException('Usuario no encontrado');
+      throw new UnauthorizedException('User not found');
     }
 
     if (user.password !== password) {
-      throw new UnauthorizedException('Contraseña incorrecta');
+      throw new UnauthorizedException('Incorrect password');
     }
 
     const payload: JwtPayload = {
@@ -48,13 +48,13 @@ export class AuthService {
       const raw = jwt.verify(token, secret, { algorithms: ['HS256'] });
 
       if (typeof raw === 'string') {
-        throw new UnauthorizedException('Token inválido: payload malformado');
+        throw new UnauthorizedException('Invalid token: malformed payload');
       }
 
       const parsed = jwtPayloadSchema.safeParse(raw);
 
       if (!parsed.success) {
-        throw new UnauthorizedException('Token inválido: payload malformado');
+        throw new UnauthorizedException('Invalid token: malformed payload');
       }
 
       return parsed.data;
@@ -63,7 +63,7 @@ export class AuthService {
         throw error;
       }
 
-      throw new UnauthorizedException('Token inválido o firmado con otro secreto');
+      throw new UnauthorizedException('Invalid token or signed with a different secret');
     }
   }
 }

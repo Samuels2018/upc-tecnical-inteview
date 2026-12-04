@@ -170,7 +170,7 @@ export class ProductsService {
     });
 
     if (!product) {
-      throw new NotFoundException(`Producto con id ${id} no existe`);
+      throw new NotFoundException(`Product with id ${id} does not exist`);
     }
 
     return product;
@@ -186,7 +186,7 @@ export class ProductsService {
     const conflict = await this.dataSource.getRepository(Product).findOne({ where });
 
     if (conflict) {
-      throw new ConflictException(`El UPC ${upcCode} ya está registrado (id ${conflict.id})`);
+      throw new ConflictException(`UPC ${upcCode} is already registered (id ${conflict.id})`);
     }
   }
 
@@ -200,7 +200,7 @@ export class ProductsService {
 
     if (!category) {
       throw new BadRequestException(
-        `La categoría ${categoryCode} no existe; no se puede guardar el producto`,
+        `Category ${categoryCode} does not exist; the product cannot be saved`,
       );
     }
 
@@ -212,14 +212,14 @@ export class ProductsService {
 
     if (!subCategory) {
       throw new BadRequestException(
-        `La subcategoría ${subCategoryCode} no existe; no se puede guardar el producto`,
+        `Subcategory ${subCategoryCode} does not exist; the product cannot be saved`,
       );
     }
 
     if (subCategory.categoryCode !== categoryCode) {
       throw new BadRequestException(
-        `La subcategoría ${subCategoryCode} pertenece a ${subCategory.categoryCode}, ` +
-          `no a ${categoryCode}`,
+        `Subcategory ${subCategoryCode} belongs to ${subCategory.categoryCode}, ` +
+          `not to ${categoryCode}`,
       );
     }
   }

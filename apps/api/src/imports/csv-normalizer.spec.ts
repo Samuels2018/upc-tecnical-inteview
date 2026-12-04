@@ -131,7 +131,7 @@ describe('normalizeCsvRows', () => {
   it('falls back to a descriptive placeholder when the description is empty', () => {
     const result = normalizeCsvRows([makeRow({ description: '' })]);
 
-    expect(result.products[0]?.upcDescription).toBe('Producto sin descripción (123456789012)');
+    expect(result.products[0]?.upcDescription).toBe('Product without description (123456789012)');
     expect(warningCodes(result)).toContain('DESCRIPTION_MISSING');
   });
 

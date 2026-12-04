@@ -64,7 +64,7 @@ describe('CategoriesService', () => {
     const service = makeService(jest.fn(), jest.fn().mockResolvedValue(null));
 
     await expect(service.findSubCategories('NOPE')).rejects.toThrow(NotFoundException);
-    await expect(service.findSubCategories('NOPE')).rejects.toThrow(/no existe/);
+    await expect(service.findSubCategories('NOPE')).rejects.toThrow(/does not exist/);
   });
 
   it('returns an empty subcategory list when the category has none', async () => {

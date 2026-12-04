@@ -46,7 +46,7 @@ describe('AuthGuard', () => {
     auth = {
       verify: jest.fn((token: string, headerSecret: string) => {
         if (token !== 'valid' || headerSecret !== secret) {
-          throw new UnauthorizedException('Token inválido o firmado con otro secreto');
+          throw new UnauthorizedException('Invalid token or signed with a different secret');
         }
         return { sub: 'u1', username: 'admin@prueba.local', role: 'admin' as const };
       }),
@@ -80,7 +80,7 @@ describe('AuthGuard', () => {
 
     expect(() =>
       guard.canActivate(makeContext({ method: 'GET', headers: { authorization: 'Bearer valid' } })),
-    ).toThrow('Falta el header X-Jwt-Secret');
+    ).toThrow('Missing X-Jwt-Secret header');
   });
 
   it('rejects GET without token', () => {
@@ -88,7 +88,7 @@ describe('AuthGuard', () => {
 
     expect(() =>
       guard.canActivate(makeContext({ method: 'GET', headers: { 'x-jwt-secret': secret } })),
-    ).toThrow('Falta el token: use Authorization: Bearer <token>');
+    ).toThrow('Missing token: use Authorization: Bearer <token>');
   });
 
   it('rejects mutation without body token', () => {
@@ -98,7 +98,7 @@ describe('AuthGuard', () => {
       guard.canActivate(
         makeContext({ method: 'POST', headers: { 'x-jwt-secret': secret }, body: {} }),
       ),
-    ).toThrow('Falta el token: incluya el campo token en el cuerpo');
+    ).toThrow('Missing token: include the token field in the request body');
   });
 
   it('accepts mutation with body token', () => {
@@ -211,7 +211,7 @@ describe('RolesGuard', () => {
       key === IS_PUBLIC_KEY ? false : undefined,
     );
 
-    expect(() => guard.canActivate(makeContext({ method: 'GET' }))).toThrow('No autenticado');
+    expect(() => guard.canActivate(makeContext({ method: 'GET' }))).toThrow('Not authenticated');
   });
 });
 

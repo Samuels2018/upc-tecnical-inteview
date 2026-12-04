@@ -29,7 +29,7 @@ export class CategoriesService {
     });
 
     if (!category) {
-      throw new NotFoundException(`La categoría ${categoryCode} no existe`);
+      throw new NotFoundException(`Category ${categoryCode} does not exist`);
     }
 
     return (category.subCategories ?? []).map((subCategory) => ({

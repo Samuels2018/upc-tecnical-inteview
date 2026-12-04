@@ -29,7 +29,7 @@ export class AuthController {
     @Headers('x-jwt-secret') secret?: string,
   ): Promise<LoginResponse> {
     if (!secret) {
-      throw new UnauthorizedException('Falta el header X-Jwt-Secret');
+      throw new UnauthorizedException('Missing X-Jwt-Secret header');
     }
 
     return this.auth.login(query.username, query.password, secret);

@@ -58,9 +58,7 @@ describe('LoginPage', () => {
   });
 
   it('shows the API error message when login fails', async () => {
-    loginMock.mockRejectedValue(
-      new ApiCallError(401, 'Usuario no encontrado', undefined, '/auth/login'),
-    );
+    loginMock.mockRejectedValue(new ApiCallError(401, 'User not found', undefined, '/auth/login'));
     const user = userEvent.setup();
 
     render(<LoginPage />);
@@ -69,7 +67,7 @@ describe('LoginPage', () => {
     await user.click(screen.getByTestId('login-submit'));
 
     await waitFor(() => {
-      expect(screen.getByTestId('login-error')).toHaveTextContent('Usuario no encontrado');
+      expect(screen.getByTestId('login-error')).toHaveTextContent('User not found');
     });
     expect(replace).not.toHaveBeenCalled();
   });

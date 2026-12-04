@@ -18,43 +18,43 @@ const ISO_UTC_DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/
 export const isoDateTimeSchema = z
   .string()
   .trim()
-  .regex(ISO_UTC_DATE_TIME, 'La fecha debe tener formato UTC ISO 8601 (YYYY-MM-DDTHH:mm:ssZ)')
-  .refine((value) => !Number.isNaN(Date.parse(value)), 'La fecha no es válida');
+  .regex(ISO_UTC_DATE_TIME, 'Date must be UTC ISO 8601 (YYYY-MM-DDTHH:mm:ssZ)')
+  .refine((value) => !Number.isNaN(Date.parse(value)), 'Invalid date');
 
 export const upcCodeSchema = z
   .string()
   .trim()
-  .regex(/^\d{12}$/, 'El UpcCode debe tener exactamente 12 dígitos');
+  .regex(/^\d{12}$/, 'UpcCode must be exactly 12 digits');
 
 const categoryCodeSchema = z
   .string()
   .trim()
-  .min(1, 'El CategoryCode es obligatorio')
-  .max(8, 'El CategoryCode no puede superar 8 caracteres')
-  .regex(/^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$/, 'El CategoryCode tiene un formato inválido')
+  .min(1, 'CategoryCode is required')
+  .max(8, 'CategoryCode cannot exceed 8 characters')
+  .regex(/^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$/, 'CategoryCode has an invalid format')
   .transform((value) => value.toUpperCase());
 
 const subCategoryCodeSchema = z
   .string()
   .trim()
-  .min(1, 'El SubCategoryCode es obligatorio')
-  .max(16, 'El SubCategoryCode no puede superar 16 caracteres')
-  .regex(/^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$/, 'El SubCategoryCode tiene un formato inválido')
+  .min(1, 'SubCategoryCode is required')
+  .max(16, 'SubCategoryCode cannot exceed 16 characters')
+  .regex(/^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$/, 'SubCategoryCode has an invalid format')
   .transform((value) => value.toUpperCase());
 
 const auditUserSchema = z
   .string()
   .trim()
-  .min(1, 'El usuario de auditoría es obligatorio')
-  .max(120, 'El usuario de auditoría no puede superar 120 caracteres');
+  .min(1, 'Audit user is required')
+  .max(120, 'Audit user cannot exceed 120 characters');
 
 export const productWriteSchema = z.object({
   upcCode: upcCodeSchema,
   upcDescription: z
     .string()
     .trim()
-    .min(1, 'La UpcDescription es obligatoria')
-    .max(255, 'La UpcDescription no puede superar 255 caracteres'),
+    .min(1, 'UpcDescription is required')
+    .max(255, 'UpcDescription cannot exceed 255 characters'),
   categoryCode: categoryCodeSchema,
   subCategoryCode: subCategoryCodeSchema,
   dateAdded: isoDateTimeSchema,
@@ -67,17 +67,17 @@ export type ProductWriteInput = z.input<typeof productWriteSchema>;
 export type ProductWrite = z.output<typeof productWriteSchema>;
 
 export const createProductSchema = productWriteSchema.extend({
-  token: z.string().min(1, 'El token es obligatorio'),
+  token: z.string().min(1, 'Token is required'),
 });
 export type CreateProductInput = z.input<typeof createProductSchema>;
 
 export const updateProductSchema = productWriteSchema.extend({
-  token: z.string().min(1, 'El token es obligatorio'),
+  token: z.string().min(1, 'Token is required'),
 });
 export type UpdateProductInput = z.input<typeof updateProductSchema>;
 
 export const patchProductSchema = productWriteSchema.partial().extend({
-  token: z.string().min(1, 'El token es obligatorio'),
+  token: z.string().min(1, 'Token is required'),
 });
 export type PatchProductInput = z.input<typeof patchProductSchema>;
 
@@ -113,8 +113,8 @@ export const categoryListSchema = z.array(categorySchema);
 export type CategoryList = z.infer<typeof categoryListSchema>;
 
 export const loginQuerySchema = z.object({
-  username: z.string().trim().min(1, 'El usuario es obligatorio'),
-  password: z.string().min(1, 'La contraseña es obligatoria'),
+  username: z.string().trim().min(1, 'Username is required'),
+  password: z.string().min(1, 'Password is required'),
 });
 export type LoginQuery = z.infer<typeof loginQuerySchema>;
 

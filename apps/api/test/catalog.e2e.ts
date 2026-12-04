@@ -62,7 +62,7 @@ async function main(): Promise<void> {
     // ── Phase 2: public status + CSV load ────────────────────────────────
     const statusResponse = await request(server).get('/').expect(200);
     assert.deepEqual(statusResponse.body, {
-      name: 'Catálogo UPC API',
+      name: 'UPC Catalog API',
       status: 'running',
     });
 
@@ -117,42 +117,42 @@ async function main(): Promise<void> {
       .query({ username: 'ghost@prueba.local', password: 'x' })
       .set('X-Jwt-Secret', SECRET)
       .expect(401);
-    assert.equal(unknownUser.body.message, 'Usuario no encontrado');
+    assert.equal(unknownUser.body.message, 'User not found');
 
     const wrongPassword = await request(server)
       .get('/auth/login')
       .query({ username: 'admin@prueba.local', password: 'nope' })
       .set('X-Jwt-Secret', SECRET)
       .expect(401);
-    assert.equal(wrongPassword.body.message, 'Contraseña incorrecta');
+    assert.equal(wrongPassword.body.message, 'Incorrect password');
     assert.notEqual(unknownUser.body.message, wrongPassword.body.message);
 
     const missingSecret = await request(server)
       .get('/auth/login')
       .query({ username: 'admin@prueba.local', password: 'Admin123!' })
       .expect(401);
-    assert.equal(missingSecret.body.message, 'Falta el header X-Jwt-Secret');
+    assert.equal(missingSecret.body.message, 'Missing X-Jwt-Secret header');
 
     // Missing / invalid token on protected reads
     const missingToken = await request(server)
       .get('/products')
       .set('X-Jwt-Secret', SECRET)
       .expect(401);
-    assert.match(missingToken.body.message, /Falta el token/);
+    assert.match(missingToken.body.message, /Missing token/);
 
     const invalidToken = await request(server)
       .get('/products')
       .set('X-Jwt-Secret', SECRET)
       .set('Authorization', 'Bearer not-a-jwt')
       .expect(401);
-    assert.match(invalidToken.body.message, /Token inválido/);
+    assert.match(invalidToken.body.message, /Invalid token/);
 
     const wrongSecret = await request(server)
       .get('/products')
       .set('X-Jwt-Secret', 'other-secret')
       .set('Authorization', `Bearer ${adminToken}`)
       .expect(401);
-    assert.match(wrongSecret.body.message, /Token inválido/);
+    assert.match(wrongSecret.body.message, /Invalid token/);
 
     // Manager may read
     await request(server)
@@ -263,7 +263,7 @@ async function main(): Promise<void> {
     const createBody = {
       token: adminToken,
       upcCode: '000111222333',
-      upcDescription: 'Producto creado en e2e',
+      upcDescription: 'Product created in e2e',
       categoryCode: 'SNK',
       subCategoryCode: 'SNK-GEN',
       dateAdded: '2026-03-01T10:00:00Z',
@@ -285,10 +285,10 @@ async function main(): Promise<void> {
     const duplicate = await request(server)
       .post('/products')
       .set('X-Jwt-Secret', SECRET)
-      .send({ ...createBody, upcDescription: 'Duplicado' })
+      .send({ ...createBody, upcDescription: 'Duplicate' })
       .expect(409);
     assert.equal(duplicate.body.statusCode, 409);
-    assert.match(duplicate.body.message, /ya está registrado/);
+    assert.match(duplicate.body.message, /already registered/);
 
     // Subcategory from another category → 400
     const inconsistent = await request(server)
@@ -296,7 +296,7 @@ async function main(): Promise<void> {
       .set('X-Jwt-Secret', SECRET)
       .send({ ...createBody, upcCode: '000111222334', subCategoryCode: 'BEB-AGU' })
       .expect(400);
-    assert.match(inconsistent.body.message, /pertenece a/);
+    assert.match(inconsistent.body.message, /belongs to/);
 
     // Missing category → 400
     await request(server)
@@ -321,19 +321,19 @@ async function main(): Promise<void> {
       .set('X-Jwt-Secret', SECRET)
       .send({
         ...createBody,
-        upcDescription: 'Producto actualizado',
+        upcDescription: 'Updated product',
         updatedDate: '2026-03-02T12:00:00Z',
       })
       .expect(200);
-    assert.equal(updated.body.upcDescription, 'Producto actualizado');
+    assert.equal(updated.body.upcDescription, 'Updated product');
 
     // PATCH partial
     const patched = await request(server)
       .patch(`/products/${createdId}`)
       .set('X-Jwt-Secret', SECRET)
-      .send({ token: adminToken, upcDescription: 'Solo descripción' })
+      .send({ token: adminToken, upcDescription: 'Only description' })
       .expect(200);
-    assert.equal(patched.body.upcDescription, 'Solo descripción');
+    assert.equal(patched.body.upcDescription, 'Only description');
     assert.equal(patched.body.upcCode, '000111222333');
 
     // Manager blocked on PUT/PATCH/DELETE

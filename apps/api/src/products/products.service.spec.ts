@@ -90,7 +90,7 @@ describe('ProductsService', () => {
     subCategoryRepo.findOne.mockResolvedValue({ code: 'BEB-AGU', categoryCode: 'BEB' });
 
     await expect(service.create(baseInput)).rejects.toThrow(ConflictException);
-    await expect(service.create(baseInput)).rejects.toThrow(/ya está registrado/);
+    await expect(service.create(baseInput)).rejects.toThrow(/already registered/);
   });
 
   it('rejects when the subcategory belongs to another category', async () => {
@@ -101,14 +101,14 @@ describe('ProductsService', () => {
     const input = { ...baseInput, categoryCode: 'BEB', subCategoryCode: 'LAC-LEC' };
 
     await expect(service.create(input)).rejects.toThrow(BadRequestException);
-    await expect(service.create(input)).rejects.toThrow(/pertenece a LAC/);
+    await expect(service.create(input)).rejects.toThrow(/belongs to LAC/);
   });
 
   it('rejects when the category does not exist', async () => {
     productRepo.findOne.mockResolvedValue(null);
     categoryRepo.findOne.mockResolvedValue(null);
 
-    await expect(service.create(baseInput)).rejects.toThrow(/La categoría BEB no existe/);
+    await expect(service.create(baseInput)).rejects.toThrow(/Category BEB does not exist/);
   });
 
   it('rejects when the subcategory does not exist', async () => {
@@ -116,7 +116,7 @@ describe('ProductsService', () => {
     categoryRepo.findOne.mockResolvedValue({ code: 'BEB' });
     subCategoryRepo.findOne.mockResolvedValue(null);
 
-    await expect(service.create(baseInput)).rejects.toThrow(/La subcategoría BEB-AGU no existe/);
+    await expect(service.create(baseInput)).rejects.toThrow(/Subcategory BEB-AGU does not exist/);
   });
 
   it('creates a product when UPC is free and taxonomy is consistent', async () => {

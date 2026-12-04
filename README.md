@@ -188,7 +188,7 @@ Normalization rules (implemented in `apps/api/src/imports/csv-normalizer.ts` and
 - A missing category is inferred from the subcategory prefix (`LIM-PAP` → `LIM`).
 - A category that contradicts the subcategory prefix is corrected (`BEB` + `LAC-LEC` → `LAC`).
 - A missing subcategory becomes `${Category}-GEN` (for example `SNK-GEN`).
-- A missing description becomes `Producto sin descripción (<UPC>)`.
+- A missing description becomes `Product without description (<UPC>)`.
 - Duplicate UPCs keep the last row and report a `DUPLICATE_UPC` warning. Three duplicates remain
   after normalization, so 120 rows produce 117 unique products.
 

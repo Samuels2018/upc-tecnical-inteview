@@ -10,11 +10,11 @@ const webEnvSchema = z.object({
   NEXT_PUBLIC_API_URL: z
     .string()
     .trim()
-    .regex(/^https?:\/\//, 'NEXT_PUBLIC_API_URL debe ser una URL http(s)')
+    .regex(/^https?:\/\//, 'NEXT_PUBLIC_API_URL must be an http(s) URL')
     .default('http://localhost:3000'),
   NEXT_PUBLIC_JWT_SECRET: z
     .string()
-    .min(1, 'NEXT_PUBLIC_JWT_SECRET es obligatorio (la API lo recibe en X-Jwt-Secret)'),
+    .min(1, 'NEXT_PUBLIC_JWT_SECRET is required (the API receives it as X-Jwt-Secret)'),
 });
 
 export type WebEnv = z.infer<typeof webEnvSchema>;
@@ -29,7 +29,7 @@ function readEnv(): WebEnv {
     const details = parsed.error.issues
       .map((issue) => `${issue.path.join('.')}: ${issue.message}`)
       .join('; ');
-    throw new Error(`Configuración del frontend inválida: ${details}`);
+    throw new Error(`Invalid frontend configuration: ${details}`);
   }
 
   return parsed.data;

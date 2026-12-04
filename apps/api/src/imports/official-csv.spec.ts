@@ -37,7 +37,7 @@ describe('official CSV normalization', () => {
     expect(byUpc.get('731135748917')?.upcDescription).toBe('Jugo de Naranja Natural 1L');
     expect(byUpc.get('930103105183')?.upcDescription).toBe('Cereal Maíz Azucarado 500g, Pack 2');
     expect(byUpc.get('276483503059')?.upcDescription).toBe(
-      'Producto sin descripción (276483503059)',
+      'Product without description (276483503059)',
     );
 
     expect(byUpc.get('489638346573')?.dateAdded).toBe('2026-03-15T10:00:00Z');

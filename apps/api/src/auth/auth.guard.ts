@@ -43,8 +43,8 @@ export class AuthGuard implements CanActivate {
     if (!token) {
       throw new UnauthorizedException(
         READ_METHODS.has(request.method)
-          ? 'Falta el token: use Authorization: Bearer <token>'
-          : 'Falta el token: incluya el campo token en el cuerpo',
+          ? 'Missing token: use Authorization: Bearer <token>'
+          : 'Missing token: include the token field in the request body',
       );
     }
 
@@ -58,7 +58,7 @@ export class AuthGuard implements CanActivate {
     const secret = Array.isArray(header) ? header[0] : header;
 
     if (!secret) {
-      throw new UnauthorizedException('Falta el header X-Jwt-Secret');
+      throw new UnauthorizedException('Missing X-Jwt-Secret header');
     }
 
     return secret;

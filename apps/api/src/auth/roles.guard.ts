@@ -38,7 +38,7 @@ export class RolesGuard implements CanActivate {
 
     if (!user) {
       // AuthGuard always runs first; without a user the request is not authenticated.
-      throw new ForbiddenException('No autenticado');
+      throw new ForbiddenException('Not authenticated');
     }
 
     const required = this.reflector.getAllAndOverride<UserRole[] | undefined>(ROLES_KEY, [
@@ -51,7 +51,7 @@ export class RolesGuard implements CanActivate {
 
     if (!allowed.includes(user.role)) {
       throw new ForbiddenException(
-        `Rol ${user.role} no tiene permiso para esta operación (requerido: ${allowed.join(' o ')})`,
+        `Role ${user.role} is not allowed for this operation (required: ${allowed.join(' or ')})`,
       );
     }
 

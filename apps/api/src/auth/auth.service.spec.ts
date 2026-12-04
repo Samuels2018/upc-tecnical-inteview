@@ -63,7 +63,7 @@ describe('AuthService', () => {
       UnauthorizedException,
     );
     await expect(service.login('nobody@prueba.local', 'x', secret)).rejects.toThrow(
-      'Usuario no encontrado',
+      'User not found',
     );
   });
 
@@ -85,8 +85,8 @@ describe('AuthService', () => {
       wrongMessage = (error as Error).message;
     }
 
-    expect(unknownMessage).toBe('Usuario no encontrado');
-    expect(wrongMessage).toBe('Contraseña incorrecta');
+    expect(unknownMessage).toBe('User not found');
+    expect(wrongMessage).toBe('Incorrect password');
     expect(unknownMessage).not.toBe(wrongMessage);
   });
 
@@ -96,7 +96,7 @@ describe('AuthService', () => {
 
     expect(() => service.verify(accessToken, 'other-secret')).toThrow(UnauthorizedException);
     expect(() => service.verify(accessToken, 'other-secret')).toThrow(
-      'Token inválido o firmado con otro secreto',
+      'Invalid token or signed with a different secret',
     );
   });
 

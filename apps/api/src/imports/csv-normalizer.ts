@@ -341,7 +341,7 @@ function normalizeDescription(
   row: number,
   warnings: LoadWarning[],
 ): string {
-  const description = value || `Producto sin descripción (${upcCode})`;
+  const description = value || `Product without description (${upcCode})`;
 
   if (!value) {
     warnings.push({

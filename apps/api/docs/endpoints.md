@@ -26,9 +26,9 @@ Every request must include header **`X-Jwt-Secret`** (value = frontend `NEXT_PUB
 
 | Case                   | Status | `message`                       |
 | ---------------------- | ------ | ------------------------------- |
-| Missing `X-Jwt-Secret` | 401    | `Falta el header X-Jwt-Secret`  |
-| Unknown user           | 401    | `Usuario no encontrado`         |
-| Wrong password         | 401    | `Contraseña incorrecta`         |
+| Missing `X-Jwt-Secret` | 401    | `Missing X-Jwt-Secret header`   |
+| Unknown user           | 401    | `User not found`                |
+| Wrong password         | 401    | `Incorrect password`            |
 | Missing query fields   | 400    | `Validation failed` + `details` |
 
 ### `POST /load` summary shape
@@ -96,15 +96,15 @@ Second run: `created: 0`, `unchanged: <count>` (no duplicates).
 
 ### Product error matrix
 
-| Case                         | Status | Example `message`                     |
-| ---------------------------- | ------ | ------------------------------------- |
-| No / invalid token           | 401    | `Falta el token…` / `Token inválido…` |
-| Manager mutation             | 403    | `Rol manager no tiene permiso…`       |
-| Unknown id                   | 404    | `Producto con id … no existe`         |
-| Duplicate UPC                | 409    | `El UPC … ya está registrado (id …)`  |
-| Subcategory ≠ category       | 400    | `La subcategoría … pertenece a …`     |
-| Missing category/subcategory | 400    | `La categoría … no existe…`           |
-| Missing/invalid fields       | 400    | `Validation failed` + `details[]`     |
+| Case                         | Status | Example `message`                    |
+| ---------------------------- | ------ | ------------------------------------ |
+| No / invalid token           | 401    | `Missing token…` / `Invalid token…`  |
+| Manager mutation             | 403    | `Role manager is not allowed…`       |
+| Unknown id                   | 404    | `Product with id … does not exist`   |
+| Duplicate UPC                | 409    | `UPC … is already registered (id …)` |
+| Subcategory ≠ category       | 400    | `Subcategory … belongs to …`         |
+| Missing category/subcategory | 400    | `Category … does not exist…`         |
+| Missing/invalid fields       | 400    | `Validation failed` + `details[]`    |
 
 ---
 
