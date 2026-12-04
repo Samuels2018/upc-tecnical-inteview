@@ -36,6 +36,11 @@ jobs:
       TEST_ADMIN_DATABASE_URL: postgresql://prueba:prueba123@localhost:5432/postgres
       TEST_DATABASE_URL: postgresql://prueba:prueba123@localhost:5432/productos_upc_test
       CSV_PATH: ./data/productos.csv
+      # Public demo values (same as apps/web/.env.example). Required because
+      # apps/web/.env is intentionally not committed — Next inlines NEXT_PUBLIC_*
+      # at build time and env.ts validates them during prerender.
+      NEXT_PUBLIC_API_URL: http://localhost:3000
+      NEXT_PUBLIC_JWT_SECRET: upc-catalogo-demo-secret-2026
 
     steps:
       - name: Checkout
