@@ -53,3 +53,14 @@ so it is not repeated. It is an example of why verification includes running the
 **Decision:** a pure normalizer (no database access) that fixes values and reports warnings; the
 importer only persists already validated data.
 **Consequence:** every rule can be tested without Postgres and the load is idempotent by `upcCode`.
+
+## ADR-008 — Import conflict policy
+
+**Context:** the official CSV is not perfectly clean: it has duplicate UPCs, an unquoted comma, an
+impossible date, lowercase codes, blank fields and UPC formatting errors.
+**Decision:** repair what can be repaired deterministically and report a warning for every repair;
+resolve duplicate UPCs with "last row wins"; clamp an impossible calendar day to the last day of
+the month; reject values that cannot be repaired safely (for example a non-numeric UPC).
+**Consequence:** all 120 rows are processed and accounted for, while the products table remains
+unique by UPC. The response exposes the warnings so the data-quality issues are visible instead of
+silent. The e2e suite proves that a second load is a no-op.
