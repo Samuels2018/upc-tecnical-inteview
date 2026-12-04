@@ -15,15 +15,17 @@ coverage/
 .vitest/
 test-results/
 
-# Environment files: demo .env files are versioned in this challenge so the
-# evaluator can run the project without extra setup. Real secrets should never
-# be committed in a production project.
+# Environment files
+# - Root .env is versioned on purpose (demo values required by the brief).
+# - apps/api/.env and apps/web/.env must NEVER be committed (local only).
 .env
 .env.*
-!.env
+!/.env
 !.env.example
 !apps/api/.env.example
 !apps/web/.env.example
+apps/api/.env
+apps/web/.env
 
 # Logs and OS noise
 *.log
