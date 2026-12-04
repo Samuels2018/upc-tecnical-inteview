@@ -18,7 +18,8 @@ modified or rejected.
 2. Detect real data issues (duplicates, malformed rows, non-ISO dates, invalid UPCs, empty
    categories) and turn them into explicit normalization rules.
 3. Work in small phases with mandatory verification (lint, typecheck, tests, build and manual
-   endpoint checks). Do not mark a phase done without evidence in `FASES.md`.
+   endpoint checks) to keep the project solid; phase evidence lives in commit messages and
+   `ia/` plans rather than a root checklist file.
 4. Document prompts and decisions for each phase in `ia/`.
 
 ## Contents

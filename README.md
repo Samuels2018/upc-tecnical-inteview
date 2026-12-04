@@ -17,10 +17,13 @@ data/productos.csv     Official source data
 docker-compose.yml     PostgreSQL + API + web (+ optional Adminer)
 .github/workflows/     CI (lint, tests, Docker image builds)
 Makefile               Shortcuts for Docker Compose and development tasks
-FASES.md               Phase tracking
 SCALABILITY.md         Future scaling recommendations
 ia/                    AI usage documentation
 ```
+
+Work was delivered in small verified phases (tooling → data model → CSV load → auth/CRUD →
+tests → frontend → delivery) so each step was linted, type-checked, tested and reviewed before
+the next one.
 
 ## Requirements
 

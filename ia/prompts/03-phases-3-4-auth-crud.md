@@ -19,7 +19,7 @@
   provided per request and because `@nestjs/jwt` is ESM-only, which broke Jest unit tests.
 - `@Roles('admin')` is explicit on product write handlers, including `GET /products/:id/delete`
   (a GET that performs a mutation).
-- Category/subcategory consistency returns **400** (not 422) to match the brief and `FASES.md`.
+- Category/subcategory consistency returns **400** (not 422) to match the technical brief.
 - Product list uses a single QueryBuilder with `leftJoinAndSelect` so query count does not grow
   with result size (asserted in e2e).
 - Public routes (`/`, `/load`, `/auth/login`) are marked with `@Public()` and skipped by both

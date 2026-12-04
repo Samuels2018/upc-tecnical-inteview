@@ -1,7 +1,7 @@
 # Extracts from key conversations
 
 Short, relevant excerpts (paraphrased where the literal text is long) that show how the
-work was steered. Full tool outputs live in git history and in `FASES.md` evidence blocks.
+work was steered. Full tool outputs live in git history and in the `ia/` plan documents.
 
 ## Initial brief (summarised)
 

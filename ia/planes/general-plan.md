@@ -31,12 +31,14 @@
 ├── docker-compose.yml  # db + api + web (+ optional Adminer)
 ├── .github/workflows/  # CI on push/PR (lint, tests, images)
 ├── Makefile
-├── FASES.md
 ├── SCALABILITY.md
 └── ia/
 ```
 
 ## Phases
+
+Work was split into the phases below **to guarantee project solidity**: each phase had to pass
+verification (lint, typecheck, tests, build, endpoint checks) before the next one started.
 
 | Phase | Goal                                          | User stories        |
 | ----- | --------------------------------------------- | ------------------- |
