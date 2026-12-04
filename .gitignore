@@ -1,0 +1,42 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.*
+
+# Builds
+dist/
+build/
+.next/
+out/
+*.tsbuildinfo
+
+# Test / coverage
+coverage/
+.vitest/
+test-results/
+
+# Environment files: demo .env files are versioned in this challenge so the
+# evaluator can run the project without extra setup. Real secrets should never
+# be committed in a production project.
+.env
+.env.*
+!.env
+!.env.example
+!apps/api/.env
+!apps/api/.env.example
+!apps/web/.env
+!apps/web/.env.example
+
+# Logs and OS noise
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Editors
+.vscode/
+.idea/
+*.swp
+
+# Docker
+pgdata/
