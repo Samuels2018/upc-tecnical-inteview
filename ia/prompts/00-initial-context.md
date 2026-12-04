@@ -66,9 +66,9 @@ documentation loop** still applied — only the “ask before continuing” step
 
 - Incremental **Conventional Commits**, one logical change per commit, grouped on
   **phase-named branches** merged into `main`.
-- **No sensitive or heavy artifacts in git:** assignment PDF, app-level `.env` files and
-  build outputs stripped from history; only demo root `.env` / `.env.example` remain
-  (evaluator requirement).
+- **No sensitive or heavy artifacts in git:** assignment PDF, all local `.env` files and
+  build outputs stripped from history; only versioned `.env.example` templates remain
+  (create real `.env` files locally — see root README).
 - Public repo layout: `apps/`, `packages/`, `ia/`, `docs` runbooks, CI on `main`, root
   `SCALABILITY.md`.
 

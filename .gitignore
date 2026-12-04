@@ -15,17 +15,15 @@ coverage/
 .vitest/
 test-results/
 
-# Environment files
-# - Root .env is versioned on purpose (demo values required by the brief).
-# - apps/api/.env and apps/web/.env must NEVER be committed (local only).
+# Environment files — never commit real/local .env.
+# Create them from the versioned templates (see README "Environment setup"):
+#   cp .env.example .env
+#   cp apps/api/.env.example apps/api/.env
+#   cp apps/web/.env.example apps/web/.env
 .env
 .env.*
-!/.env
 !.env.example
-!apps/api/.env.example
-!apps/web/.env.example
-apps/api/.env
-apps/web/.env
+!**/.env.example
 
 # Logs and OS noise
 *.log

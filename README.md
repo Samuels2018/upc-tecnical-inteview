@@ -32,9 +32,35 @@ the next one.
 - Docker Engine + Compose v2 (or Docker Desktop).
 - Free ports: `3000` (API), `3001` (frontend), `5432` (PostgreSQL), `8080` (Adminer, optional).
 
+## Environment setup (required)
+
+Real `.env` files are **not** committed. Create them once from the versioned templates:
+
+```bash
+# From the repository root
+cp .env.example .env
+cp apps/api/.env.example apps/api/.env
+cp apps/web/.env.example apps/web/.env
+```
+
+| File you create | Used by                        | Template                |
+| --------------- | ------------------------------ | ----------------------- |
+| `.env`          | Docker Compose / shared values | `.env.example`          |
+| `apps/api/.env` | NestJS API (`DATABASE_URL`, …) | `apps/api/.env.example` |
+| `apps/web/.env` | Next.js (`NEXT_PUBLIC_*`)      | `apps/web/.env.example` |
+
+Compose has built-in defaults so `make up` can work without them, but local `make dev`
+and `npm run build -w @upc/web` need the files above. Values are validated with Zod at
+startup. The demo JWT secret is public by design (`X-Jwt-Secret`).
+
 ## Quick start (local development)
 
 ```bash
+# 0. Create .env files (see Environment setup)
+cp .env.example .env
+cp apps/api/.env.example apps/api/.env
+cp apps/web/.env.example apps/web/.env
+
 # 1. Install dependencies (also builds the shared contracts package)
 npm install
 
@@ -54,6 +80,11 @@ API: http://localhost:3000 — Frontend: http://localhost:3001
 ## Quick start (full stack in Docker)
 
 ```bash
+# Optional but recommended: create env files first
+cp .env.example .env
+cp apps/api/.env.example apps/api/.env
+cp apps/web/.env.example apps/web/.env
+
 # Build images and start db + api + web (healthchecks block until ready)
 make up
 
@@ -199,14 +230,23 @@ See `SCALABILITY.md` for how this single-node setup should evolve as user load g
 
 ## Environment files
 
-Demo environment files are versioned so the evaluator can run the project without extra setup:
+**No `.env` is stored in git** (only templates). After cloning, create them:
 
-- `.env` — Docker Compose and shared reference values.
-- `apps/api/.env` — API configuration.
-- `apps/web/.env` — public frontend configuration.
+```bash
+cp .env.example .env
+cp apps/api/.env.example apps/api/.env
+cp apps/web/.env.example apps/web/.env
+```
 
-All of them are validated with Zod at startup. The demo `JWT_SECRET` is public by design because the
-brief requires the frontend to send it in `X-Jwt-Secret`.
+| File you create | Purpose                                     |
+| --------------- | ------------------------------------------- |
+| `.env`          | Docker Compose and shared reference values  |
+| `apps/api/.env` | API port, `DATABASE_URL`, `CSV_PATH`, flags |
+| `apps/web/.env` | Public frontend `NEXT_PUBLIC_*`             |
+
+Templates (`.env.example`) are versioned so the demo values are documented. API and
+frontend configs are validated with Zod at startup. The demo `JWT_SECRET` is public by
+design because the brief requires the frontend to send it in `X-Jwt-Secret`.
 
 ## Scripts
 
