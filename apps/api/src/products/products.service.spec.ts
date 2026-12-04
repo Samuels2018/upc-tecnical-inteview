@@ -151,4 +151,45 @@ describe('ProductsService', () => {
     expect(dto.dateAdded).toBe('2026-01-01T00:00:00Z');
     expect(dto.updatedDate).toBe('2026-01-02T00:00:00Z');
   });
+
+  it('rejects an update that steals another product UPC', async () => {
+    productRepo.findOne
+      .mockResolvedValueOnce({ ...productEntity, id: 'own-id', upcCode: '111111111111' })
+      .mockResolvedValueOnce({ ...productEntity, id: 'other-id', upcCode: '999999999999' });
+    categoryRepo.findOne.mockResolvedValue({ code: 'BEB' });
+    subCategoryRepo.findOne.mockResolvedValue({ code: 'BEB-AGU', categoryCode: 'BEB' });
+
+    await expect(
+      service.update('own-id', { ...baseInput, upcCode: '999999999999' }),
+    ).rejects.toThrow(ConflictException);
+  });
+
+  it('allows a patch that only changes the description', async () => {
+    productRepo.findOne.mockResolvedValue({ ...productEntity, id: 'own-id' });
+    categoryRepo.findOne.mockResolvedValue({ code: 'BEB' });
+    subCategoryRepo.findOne.mockResolvedValue({ code: 'BEB-AGU', categoryCode: 'BEB' });
+    productRepo.save.mockImplementation(async (value: unknown) => value);
+
+    const patched = await service.patch('own-id', { upcDescription: 'Solo texto' });
+
+    expect(patched.upcDescription).toBe('Solo texto');
+    expect(patched.upcCode).toBe('123456789012');
+  });
+
+  it('deletes an existing product and returns the confirmation', async () => {
+    productRepo.findOne.mockResolvedValue(productEntity);
+    productRepo.delete.mockResolvedValue({ affected: 1 });
+
+    await expect(service.remove(productEntity.id)).resolves.toEqual({
+      id: productEntity.id,
+      deleted: true,
+    });
+    expect(productRepo.delete).toHaveBeenCalledWith({ id: productEntity.id });
+  });
+
+  it('throws 404 when deleting a missing product', async () => {
+    productRepo.findOne.mockResolvedValue(null);
+
+    await expect(service.remove(productEntity.id)).rejects.toThrow(NotFoundException);
+  });
 });

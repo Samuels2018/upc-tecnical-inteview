@@ -10,6 +10,7 @@ import { CategoriesModule } from './categories/categories.module';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { validateEnv } from './config/env';
 import { DatabaseModule } from './database/database.module';
+import { HealthModule } from './health/health.module';
 import { ImportsModule } from './imports/imports.module';
 import { ProductsModule } from './products/products.module';
 
@@ -26,6 +27,7 @@ import { ProductsModule } from './products/products.module';
     ImportsModule,
     ProductsModule,
     CategoriesModule,
+    HealthModule,
   ],
   controllers: [AppController],
   providers: [

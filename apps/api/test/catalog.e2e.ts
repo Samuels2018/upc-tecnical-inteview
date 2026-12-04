@@ -66,6 +66,13 @@ async function main(): Promise<void> {
       status: 'running',
     });
 
+    // Phase 8: health endpoint (API + database).
+    const health = await request(server).get('/health').expect(200);
+    assert.equal(health.body.status, 'ok');
+    assert.equal(health.body.info.api.status, 'ok');
+    assert.equal(health.body.info.database.status, 'ok');
+    assert.deepEqual(health.body.error, {});
+
     const firstLoad = await request(server).post('/load').expect(200);
     assert.deepEqual(firstLoad.body.categories, { created: 5, existing: 0 });
     assert.deepEqual(firstLoad.body.subCategories, { created: 18, existing: 0 });
@@ -437,7 +444,7 @@ async function main(): Promise<void> {
 
     console.log(
       'E2E passed: CSV load idempotent, JWT login/roles matrix, product CRUD, ' +
-        'categories read-only, Zod/409/400 errors and N+1-free list queries.',
+        'categories read-only, health, Zod/409/400 errors and N+1-free list queries.',
     );
   } finally {
     await app.close();
