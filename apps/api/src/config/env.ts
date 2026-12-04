@@ -18,11 +18,12 @@ export const apiEnvSchema = z.object({
   DATABASE_URL: z
     .string()
     .trim()
-    .regex(/^postgres(ql)?:\/\//, 'DATABASE_URL debe ser una URL de PostgreSQL'),
+    .regex(/^postgres(ql)?:\/\//, 'DATABASE_URL must be a PostgreSQL connection string'),
   CORS_ORIGIN: z.string().trim().min(1).default('*'),
   DB_MIGRATIONS_RUN: booleanFromEnv.default(true),
   DB_LOGGING: booleanFromEnv.default(false),
   DB_POOL_SIZE: z.coerce.number().int().min(1).max(100).default(10),
+  CSV_PATH: z.string().trim().min(1).default('../../data/productos.csv'),
 });
 
 export type ApiEnv = z.infer<typeof apiEnvSchema>;
@@ -34,7 +35,7 @@ export function validateEnv(raw: Record<string, unknown>): ApiEnv {
     const details = parsed.error.issues
       .map((issue) => `  - ${issue.path.join('.') || '(root)'}: ${issue.message}`)
       .join('\n');
-    throw new Error(`Configuración de entorno inválida:\n${details}`);
+    throw new Error(`Invalid environment configuration:\n${details}`);
   }
 
   return parsed.data;

@@ -50,6 +50,9 @@
       "trailingCommas": "all",
       "arrowParentheses": "always",
       "bracketSpacing": true
+    },
+    "parser": {
+      "unsafeParameterDecoratorsEnabled": true
     }
   },
   "json": {

@@ -5,7 +5,7 @@ describe('validateEnv', () => {
     DATABASE_URL: 'postgresql://prueba:prueba123@localhost:5432/productos_upc',
   };
 
-  it('aplica valores por defecto seguros', () => {
+  it('applies safe defaults', () => {
     const env = validateEnv(baseEnv);
 
     expect(env.NODE_ENV).toBe('development');
@@ -14,9 +14,10 @@ describe('validateEnv', () => {
     expect(env.DB_MIGRATIONS_RUN).toBe(true);
     expect(env.DB_LOGGING).toBe(false);
     expect(env.DB_POOL_SIZE).toBe(10);
+    expect(env.CSV_PATH).toBe('../../data/productos.csv');
   });
 
-  it('convierte booleanos representados como strings', () => {
+  it('coerces boolean strings', () => {
     const env = validateEnv({
       ...baseEnv,
       DB_MIGRATIONS_RUN: 'false',
@@ -27,17 +28,17 @@ describe('validateEnv', () => {
     expect(env.DB_LOGGING).toBe(true);
   });
 
-  it('rechaza una DATABASE_URL que no es PostgreSQL', () => {
+  it('rejects a non-PostgreSQL DATABASE_URL', () => {
     expect(() =>
       validateEnv({ ...baseEnv, DATABASE_URL: 'mysql://localhost:3306/productos' }),
-    ).toThrow(/DATABASE_URL debe ser una URL de PostgreSQL/);
+    ).toThrow(/DATABASE_URL must be a PostgreSQL connection string/);
   });
 
-  it('rechaza un puerto fuera de rango', () => {
+  it('rejects an out-of-range port', () => {
     expect(() => validateEnv({ ...baseEnv, API_PORT: '70000' })).toThrow(/API_PORT/);
   });
 
-  it('exige DATABASE_URL', () => {
+  it('requires DATABASE_URL', () => {
     expect(() => validateEnv({})).toThrow(/DATABASE_URL/);
   });
 });
